@@ -4,7 +4,7 @@ Same procedure as `add-erc-kya` (PR #2012). The fork's `master` is reserved for 
 
 ## 0. Preconditions
 
-- [ ] `ERCS/erc-8434.md` in this package is the **filing variant**: self-contained, `requires: 155, 165, 712, 1271, 8004`, no reference by number to the three still-open proposals (KYA Framework #2012, Skills #1879, Task Tenders #2005). It is generated from the source text by `scripts/make-filing-variant.py`; regenerate after any edit to `ERCS/erc-aid.md`.
+- [ ] `ERCS/erc-8434.md` in this package is a verbatim copy of `ERCS/erc-aid.md` (`requires: 155, 165, 712, 1271, 8004, 8419`), produced and checked by `scripts/make-filing-variant.py`; re-run it after any edit to `ERCS/erc-aid.md`. (Until 2026-11-26 it was a rewritten, self-contained variant because ERC-8419 / ERC-8338 / ERC-8414 were not yet on ethereum/ERCs master; see §13.)
 - [ ] Post the Magicians thread first and put its URL into `discussions-to` before uploading — eipw rejects a placeholder URL (`preamble-discussions-to`). Thread title: `ERC-9999: Agent Identity (AID)` (renamed after a number is assigned). The thread MAY link the KYA Framework thread and the aid-standard repo freely; Magicians has no lint.
 - [ ] After #2012 (and #1879 / #2005) merge: open a follow-up PR that restores the numbered references and adds `requires: 8419` (the source text `ERCS/erc-aid.md` already has them).
 
@@ -100,3 +100,12 @@ Commit message: `Add ERC: Agent Identity (AID)`.
 - [ ] On branch `add-erc-aid` (PR #2044): replace `ERCS/erc-8434.md`, `assets/erc-8434/tools/aid-resolve/resolve.js`, `assets/erc-8434/contracts/mocks/MockIdentityRegistry8004.sol`. Commit: `ERC-8434: registry wallet-event requirement, aid:x extension namespace, review-facet scope (review round 6)`. Paste PR-COMMENT-r2.10.md as a comment; do not upload it. Do not click "Update branch". If eip-review-bot renames the PR to "Website: …" again, look for a file outside `ERCS/erc-8434.md` and `assets/erc-8434/` on the branch.
 - [ ] aid-standard: overlay the R2.10 delta (ERC source + filing variant, resolver, mock, test, README, this checklist, PR-COMMENT-r2.10.md, docs/magicians-replies-2026-10-23.md). Note: the delta was built on `main` after aid-standard#4; `scripts/ots-timing-check.js` and `examples/` are those of #4 and are not in the delta.
 - [ ] Thread: post the reply to #33 from docs/magicians-replies-2026-10-23.md (the AID paragraph for the ERC-8004 request).
+
+## 13. R2.11: numbered references to ERC-8419 / ERC-8338 / ERC-8414 (2026-11-26)
+
+ERC-8419 (KYA Framework, #2012), ERC-8338 (Token-Bound Executable Skills, #1879) and ERC-8414 (Token-Bound Task Tenders, #2005) are merged on ethereum/ERCs master, so the filing copy no longer needs the assertion-registry abstraction: it is now the source text verbatim (`requires` gains `8419`; `description` names ERC-8419; §5 "Assertion registries" is gone and the section numbers match the source again; `aid:core/kya/v1`, provenance rows, the credit rule, §10 step 10 and §11 cite ERC-8419 directly; the skill / task paragraph cites ERC-8338 / ERC-8414). One wording change in the source itself: the credit rule (§8) identifies a credit scheme by `credit` in the ERC-8419 descriptor's `dimensions` (ERC-8419's open vocabulary) instead of a top-level `"kind"` member that ERC-8419 does not define.
+
+- [ ] On branch `add-erc-aid` (PR #2044): replace `ERCS/erc-8434.md` only (no asset changes). Commit: `ERC-8434: cite ERC-8419, ERC-8338 and ERC-8414 by number now that they are merged`. Wait for CI (EIP Walidator checks the new `requires` entry and the three links).
+- [ ] Edit the PR description (Conversation tab → `…` on the first post → Edit; no commit): replace the whole body with `PR-DESCRIPTION.md` from this package. It removes the `assets/erc-9999/` paths, the 22-case count and the "not yet merged" note, and fixes the Magicians URL slug.
+- [ ] After CI is green: paste `PR-COMMENT-r2.11.md` as a comment (it also summarises R3, R2.9 and R2.10, which never got a PR comment). Do not upload the file. Do not click "Update branch".
+- [ ] aid-standard: overlay the R2.11 delta (ERC source + filing copy, `scripts/make-filing-variant.py`, README, this checklist, PR-DESCRIPTION.md, PR-COMMENT-r2.11.md, docs/magicians-replies-2026-11-26.md).

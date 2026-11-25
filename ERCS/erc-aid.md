@@ -298,7 +298,7 @@ A timestamp proves existence, not exclusivity: it cannot show that the issuer di
 
 - Every facet MUST carry `validUntil`. A facet past `validUntil` MUST NOT be treated as current and MAY be listed as history. A facet with no `validUntil` is invalid.
 - `validUntil` bounds how long a claim *counts*; `subjectWindow` says what period the claim is *about*; `supersedes` ends a claim early by the issuer's own later claim (§5). They are independent: a review of last quarter's behaviour (`subjectWindow` = last quarter) may be current for a year (`validUntil`).
-- Any facet or assertion of *credit* kind — an ERC-8419 scheme whose descriptor declares `"kind": "credit"`, or a facet type declaring the same — without a finite `validUntil`/`expiresAt` MUST be ignored.
+- Any facet or assertion of *credit* kind — an ERC-8419 scheme whose descriptor lists `credit` among its `dimensions` (an open vocabulary in ERC-8419), or a facet type whose content schema declares `"kind": "credit"` — without a finite `validUntil`/`expiresAt` MUST be ignored.
 - `aid:skills/*` and `aid:tasks/*` records distinguish an *open* window (listed skills, unsettled tenders) from a *history* window; default history windows are given by the facet content schema (365 days unless overridden).
 - Resolvers MUST attach `observedAt` to every value they return so that consumers can apply their own freshness policy.
 

@@ -4,15 +4,15 @@
 
 > Any address is a dormant AID. It becomes active when a live agent demonstrably operates behind it.
 
-Status: **ERC-8434 filed (PR #2044). R2.10 — six review rounds incorporated:** authority intervals + stale-binding takeover (chugarchugarr, SergeevDmitry); `subjectWindow` / `committedAt` timing, issuer-declared commitment-log profile, anchor clock tolerance and supersession timing (babyblueviper1); supersession + finality + `finalizeBy` (predge-ai); mutual `alsoKnownAs` links (wjmelements); `digestAlg`, the `aid:x/` extension namespace, the review-facet scope and the registry wallet-event requirement (babyblueviper1, predge-ai, priors-agents). Optional OTS verifier merged (aid-standard#1), supersession-timing resolver logic merged (aid-standard#2), third-party commitment-log example merged (aid-standard#4). **Deployed to Sepolia 2026-10-15** with a worked example (see below).
+Status: **ERC-8434 filed (PR #2044). R2.11 (2026-11-26): the filing copy now cites ERC-8419, ERC-8338 and ERC-8414 by number, all three being merged on ethereum/ERCs master. Six review rounds incorporated:** authority intervals + stale-binding takeover (chugarchugarr, SergeevDmitry); `subjectWindow` / `committedAt` timing, issuer-declared commitment-log profile, anchor clock tolerance and supersession timing (babyblueviper1); supersession + finality + `finalizeBy` (predge-ai); mutual `alsoKnownAs` links (wjmelements); `digestAlg`, the `aid:x/` extension namespace, the review-facet scope and the registry wallet-event requirement (babyblueviper1, predge-ai, priors-agents). Optional OTS verifier merged (aid-standard#1), supersession-timing resolver logic merged (aid-standard#2), third-party commitment-log example merged (aid-standard#4). **Deployed to Sepolia 2026-10-15** with a worked example (see below).
 
 ## Layout
 
 ```
 ERCS/erc-aid.md                       EIP-1 formatted draft (ERC-8434 (assigned 2026-10-01 in PR #2044))
 docs/magicians-post.md                Ethereum Magicians thread text (post first, then fill discussions-to)
-ercs-pr-package/                      ready-to-upload file set for the ethereum/ERCs PR (erc-8434 paths, self-contained filing variant) + PR description + checklist
-scripts/make-filing-variant.py        regenerates ercs-pr-package/ERCS/erc-8434.md from ERCS/erc-aid.md
+ercs-pr-package/                      ready-to-upload file set for the ethereum/ERCs PR (erc-8434 paths) + PR description + checklist
+scripts/make-filing-variant.py        refreshes ercs-pr-package/ERCS/erc-8434.md from ERCS/erc-aid.md and checks the filing invariants
 LICENSE.md                            CC0-1.0
 assets/erc-aid/
   contracts/AIDRegistry.sol           reference registry (no owner, no upgrade, self-contained EIP-712/1271)
@@ -86,7 +86,7 @@ Details in [docs/sepolia-worked-example.md](docs/sepolia-worked-example.md). A t
 
 - ERCs PR branch: `add-erc-aid`, cut from `ethereum/ERCs` **upstream** master. Never from the fork's master (reserved for PR #1879 / ERC-8338).
 - Rounds: R1 memo + skeleton (done) → R2 full text + contracts + schemas + vectors + resolver (done) → R3 Sepolia deployment + worked example (done 2026-10-15) → R4 ERCs PR (filed as #2044) + DID method companion (draft 0.1 in docs/).
-- Two texts, one design: `ERCS/erc-aid.md` (source; cites ERC-8419/8338/8414 by number, `requires: 8419`) and `ercs-pr-package/ERCS/erc-8434.md` (filing variant; self-contained, no references to still-unmerged proposals, so ethereum/ERCs CI can pass now). The filing variant is generated, never hand-edited. Numbered references are restored by a follow-up PR once #2012 / #1879 / #2005 merge.
+- One text: `ercs-pr-package/ERCS/erc-8434.md` is a verbatim copy of `ERCS/erc-aid.md`, produced by `scripts/make-filing-variant.py`, never hand-edited. Until 2026-11-26 it was a self-contained variant (an abstract assertion-registry section in place of ERC-8419, generic wording for skills and tasks) because ERC-8419 / ERC-8338 / ERC-8414 were still open PRs and ethereum/ERCs lint rejects a numbered reference to a file that does not exist; the three are merged and the filing cites them by number again (`requires: 8419`).
 
 ## Related
 
