@@ -31,3 +31,14 @@ Posted in the thread: the acknowledgements note below (the paragraph that left t
 | 13 | Edge cases | No `observedAt`/`validFrom` on `agentId`-keyed evidence → not attributable; `validFrom > now` → not yet valid; reverting `getAgentWallet` → not equal. |
 | 14 | PR title | Bot keeps retitling to "Website: …"; no file outside `ERCS/` and `assets/erc-8434/` is in the PR (29 files checked). Set the title back once after the commit; do not fight the bot further. |
 | 15 | aid-standard#3 (predge-ai) | Unchanged: left open, no nudge. |
+
+## Posted after the walk-through (2026-11-29)
+
+- #38 was first posted with this whole file by mistake and edited within minutes down to the quoted acknowledgements block above (version 2).
+- #39, a reply to #36 (daxurufa, 2026-11-17), corrects #37 of 2026-11-19, which had answered from stale notes ("not in production yet", "Sepolia is the next deliverable"): the Sepolia deployment has been live since 2026-10-15. Text as posted (after one in-place edit of the `setDocumentURI` sentence, since the 0.19M figure is an in-place rewrite of a same-length `data:` Document, not an `https:` pointer):
+
+> @daxurufa A correction to my reply above, which was written from stale notes: the reference deployment has been on Sepolia since 15 October — `AIDRegistry` at `0x01C05738eebD20DC80bBb9Fa1Ceb1165af8dA00F` (Sourcify exact match), bound to ERC-8004 agent 11039, with the resolver's recorded run now in the PR's assets under `vectors/sepolia/`. Not production, but a live chain with a full lifecycle (bind, loss of the predicate by transfer, takeover, retirement with a successor) and a third-party issuer writing facets against it.
+>
+> Measured gas, as Sepolia charged it in October (it was running the next-fork schedule, so local figures are several times lower): `heartbeat` 21–31k, `bind` 0.50–0.58M, `retire` 0.25M, `setFacet` 2.13M, `setDocumentURI` 3.9M for the first write of a 1.3 KB Document carried as a `data:` URI and 0.19M when the same-length Document is rewritten in place; the one 13 KB Document published fully on chain cost 42.8M. A short `https:` or `ipfs:` pointer is the cheap path and is what the text recommends. The design point stands: the registry stores pointers and digests, so a facet update is a slot write plus an event whatever the facet's size, and putting the content itself on chain is a choice, not a requirement.
+>
+> On ZK versus public: so far the facets anyone has written are `PUBLIC` or `ATTESTED` (identity, a commitment-log example, an oracle-outcome vector); the `ZK` mode is specified and schema-checked but has no live issuer yet.
