@@ -38,3 +38,27 @@ if problems:
 out = root / "ercs-pr-package" / "ERCS" / "erc-8434.md"
 out.write_text(s)
 print("wrote", out, len(s), "bytes (verbatim copy of ERCS/erc-aid.md)")
+
+# ---- assets: mirror assets/erc-aid and tools/ into the package, minus what never enters the filing ----------------
+# Excluded: the optional OpenTimestamps verifier and its fixtures (contributed, optional), and contributed example fixtures.
+import shutil
+EXCLUDE_NAMES = {"OTS-README.md", "ots-proof.json", "ots-timing.json", "verifiers"}
+def copy_tree(src: pathlib.Path, dst: pathlib.Path, rel=""):
+    for item in sorted(src.iterdir()):
+        if item.name in EXCLUDE_NAMES:
+            continue
+        target = dst / item.name
+        if item.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+            copy_tree(item, target)
+        else:
+            shutil.copyfile(item, target)
+pkg_assets = root / "ercs-pr-package" / "assets" / "erc-8434"
+if pkg_assets.exists():
+    shutil.rmtree(pkg_assets)
+pkg_assets.mkdir(parents=True)
+copy_tree(root / "assets" / "erc-aid", pkg_assets)
+(pkg_assets / "tools").mkdir()
+copy_tree(root / "tools", pkg_assets / "tools")
+n = sum(1 for _ in pkg_assets.rglob("*") if _.is_file())
+print("mirrored assets ->", pkg_assets, n, "files")

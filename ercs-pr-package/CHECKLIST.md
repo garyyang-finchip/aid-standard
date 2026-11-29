@@ -109,3 +109,18 @@ ERC-8419 (KYA Framework, #2012), ERC-8338 (Token-Bound Executable Skills, #1879)
 - [ ] Edit the PR description (Conversation tab → `…` on the first post → Edit; no commit): replace the whole body with `PR-DESCRIPTION.md` from this package. It removes the `assets/erc-9999/` paths, the 22-case count and the "not yet merged" note, and fixes the Magicians URL slug.
 - [ ] After CI is green: paste `PR-COMMENT-r2.11.md` as a comment (it also summarises R3, R2.9 and R2.10, which never got a PR comment). Do not upload the file. Do not click "Update branch".
 - [ ] aid-standard: overlay the R2.11 delta (ERC source + filing copy, `scripts/make-filing-variant.py`, README, this checklist, PR-DESCRIPTION.md, PR-COMMENT-r2.11.md, docs/magicians-replies-2026-11-26.md).
+
+## 14. R2.12: first external review on #2044 (rewuorb-mehcoj, 2026-11-27) — 1 blocking + 18 questions + 9 edits (2026-11-29)
+
+Text: Security Considerations lowercased, the binding rules moved into §10 step 2 (no history merge) and §11 (discovery point-back); `services[]` entry in ERC-8004's `name`/`endpoint` shape; one normative supersession rule (§10 step 7); `commitmentLog` defined in §5 and the commitment-log profile normative with tag / entry / head encoding; §3 states the `MetadataSet` requirement on bound registries; roles reduced to event-backed ones (`updateAuthority` replaces `executor`/`genesisCreator`; `bidder` removed); ERC-8419 bridge qualified; `credit` string fixed; canonical registry per chain stated in §4; `did:aid` defined in §1; facet-type grammar in §6; `requires: 55, 155, …`; Test Cases describes the assets only; block tolerance per `proof.chainId`; three resolution edge cases; Rationale paragraph on primary-agent registries; acknowledgements moved to the thread; description is a sentence; abbreviations expanded.
+Assets: schemas (role enums, `facetType` pattern `v(0|[1-9][0-9]*)`), vectors and fixtures regenerated, resolver (per-chain block tolerance via `ctx.blockTolerance`, agentId-keyed facets without a time are unattributable, supersession timing uses the replacement's chain), new `tools/verify-vectors.js`, new `vectors/sepolia/` (recorded run). Tests 35 → 39. `scripts/make-filing-variant.py` now also mirrors the assets into the package (minus OTS verifier/fixtures).
+
+- [ ] On branch `add-erc-aid` (PR #2044): upload the whole `ercs-pr-package/ERCS/` and `ercs-pr-package/assets/erc-8434/` trees from the delta (new files: `tools/verify-vectors.js`, `vectors/sepolia/*`; changed: `ERCS/erc-8434.md`, both role schemas, `facet.schema.json`, `aid-document.sample.json`, `aid-vectors.json`, four fixtures, `tools/aid-resolve/resolve.js`). Commit: `ERC-8434: address first external review (revision 2.12)`. Do not click "Update branch".
+- [ ] Wait for CI (EIP Walidator checks `requires: 55` and the new asset links).
+- [ ] Edit the PR description (first post → `…` → Edit): replace with `PR-DESCRIPTION.md` (test count 39, assets list).
+- [ ] Files changed tab: reply to each of the 28 review threads with the matching entry of `PR-REPLIES-r2.12.md`, then "Resolve conversation" on each.
+- [ ] Conversation tab, bottom, "Add a comment": paste `PR-COMMENT-r2.12.md` (it ends with the @jochem-brouwer request). Do not upload the file.
+- [ ] If the bot has retitled the PR "Website: …" again, set the title back to `Add ERC: Agent Identity (AID)` once, after the commit.
+- [ ] Magicians thread 29805: post the acknowledgements note from `docs/magicians-replies-2026-11-29.md` (the paragraph removed from the ERC), as a new reply.
+- [ ] aid-standard: overlay the R2.12 delta.
+

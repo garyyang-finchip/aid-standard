@@ -216,14 +216,14 @@ async function main() {
     const { canonicalize } = require("../tools/jcs");
     const n = await now();
     const doc = { version: "aid-document/v1", aid: `eip155:31337:${agentB.address}`, binding: { registry: idr, agentId: 1 }, facets: [
-      { facetType: "aid:core/identity/v1", provenance: "SELF", issuer: `eip155:31337:${agentB.address}`, validUntil: n + 86400, digest: ethers.ZeroHash, access: { mode: "PUBLIC" }, resolver: { kind: "erc8004-identity", registry: idr, agentId: 1 } },
+      { facetType: "aid:core/identity/v1", provenance: "SELF", issuer: `eip155:31337:${agentB.address}`, validUntil: n + 86400, observedAt: n, digest: ethers.ZeroHash, access: { mode: "PUBLIC" }, resolver: { kind: "erc8004-identity", registry: idr, agentId: 1 } },
       { facetType: "aid:skills/erc8338/v1", provenance: "OBSERVED", issuer: `eip155:31337:${agentB.address}`, validUntil: n - 1, digest: ethers.ZeroHash, access: { mode: "PUBLIC" }, resolver: { kind: "erc8338" } },
     ] };
     const jcs = canonicalize(doc); const digest = ethers.keccak256(ethers.toUtf8Bytes(jcs));
     const uri = "data:application/json;base64," + Buffer.from(jcs).toString("base64");
     await (await R(agentB).setDocumentURI(uri, digest)).wait();
     const snap = await snapshotFromChain(ethers.provider, reg, agentB.address, null);
-    const r = await resolveSnapshot(snap, n + 5, { provider: ethers.provider });
+    const r = await resolveSnapshot(snap, n + 5, { provider: ethers.provider, blockTolerance: { 31337: 12 } });   // the dev chain is not in the resolver's tolerance table
     eq(r.onChainState, "ACTIVE"); eq(r.resolvedState, "ACTIVE"); eq(r.document !== null, true);
     eq(r.facets.current.length, 1); eq(r.facets.history.length, 1); eq(r.reasons.length, 0);
   });
@@ -266,7 +266,7 @@ async function main() {
     const near = { ...base, facetType: "aid:behavior/core/v1", subjectWindow: { from: at - 100, until: at + 5 } }; // inside the 12 s block tolerance
     const doc = { version: "aid-document/v1", aid: `eip155:31337:${X.address}`, facets: [pre, post, bad, none, near] };
     const snap = { aid: doc.aid, state: 1, document: doc, documentDigest: ethers.keccak256(ethers.toUtf8Bytes(require("../tools/jcs").canonicalize(doc))) };
-    const r = await resolveSnapshot(snap, at + 1, { provider: ethers.provider });
+    const r = await resolveSnapshot(snap, at + 1, { provider: ethers.provider, blockTolerance: { 31337: 12 } });
     const t5 = r.facets.current.map((f) => f.timing);
     eq(JSON.stringify(t5), JSON.stringify(["pre-outcome", "integrity-only", "integrity-only", "none", "integrity-only"]));
     if (!/within anchor tolerance/.test(r.facets.current[4].timingReason)) throw new Error("tolerance reason missing: " + r.facets.current[4].timingReason);
@@ -380,6 +380,49 @@ async function main() {
     if (!r.reasons.some((x) => /not reconstructable/.test(x))) throw new Error("reason missing: " + JSON.stringify(r.reasons));
     eq(r.facets.unattributable.length, 1); eq(r.facets.unattributable[0].reason, "authority intervals not reconstructable");
     eq(r.facets.current.length, 1); eq(r.facets.current[0].facetType, "aid:skills/erc8338/v1");   // address-keyed evidence stays
+  });
+
+  await t("resolution edge cases: agentId-keyed facet without observedAt/validFrom is not attributable; validFrom in the future is not yet valid", async () => {
+    const { resolveSnapshot } = require("../tools/aid-resolve/resolve");
+    const fx = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "assets", "erc-aid", "vectors", "fixtures", "active.json")));
+    const n = 1791200000;
+    const base = fx.document.facets.find((f) => f.resolver.kind === "erc8004-reputation");
+    const noTime = { ...base, facetType: "aid:review/erc8004/v1" }; delete noTime.observedAt; delete noTime.validFrom;
+    const future = { ...fx.document.facets.find((f) => f.resolver.kind === "erc8338"), validFrom: n + 1000 };
+    const doc = { ...fx.document, facets: [noTime, future] };
+    const snap = { ...fx, document: doc, documentDigest: ethers.keccak256(ethers.toUtf8Bytes(require("../tools/jcs").canonicalize(doc))) };
+    const r = await resolveSnapshot(snap, n, {});
+    eq(r.facets.unattributable.length, 1); eq(r.facets.unattributable[0].reason, "no observedAt or validFrom to place in an authority interval");
+    eq(r.facets.invalid.length, 1); eq(r.facets.invalid[0].reason, "not yet valid"); eq(r.facets.current.length, 0);
+  });
+
+  await t("block tolerance per chain: unknown proof.chainId gives integrity-only; ctx.blockTolerance supplies it; Ethereum chains default to 12 s", async () => {
+    const { timingOf, toleranceOf } = require("../tools/aid-resolve/resolve");
+    const f = (chainId) => ({ committedAt: { anchor: "block", proof: { chainId, txHash: ethers.ZeroHash } }, subjectWindow: { from: 1, until: 1000 } });
+    eq(toleranceOf(f(1)), 12); eq(toleranceOf(f(11155111)), 12); eq(toleranceOf(f(8453)), Infinity);
+    eq(timingOf(f(11155111), 900).timing, "pre-outcome");
+    const unknown = timingOf(f(8453), 900); eq(unknown.timing, "integrity-only"); if (!/no known clock tolerance/.test(unknown.timingReason)) throw new Error(unknown.timingReason);
+    eq(timingOf(f(8453), 900, { blockTolerance: { 8453: 2 } }).timing, "pre-outcome");
+    eq(timingOf(f(8453), 999, { blockTolerance: { 8453: 2 } }).timing, "integrity-only");
+  });
+
+  await t("facet grammar and roles: schema rejects uppercase, leading-zero versions and non-aid schemes; role enums match the cited events", async () => {
+    const Ajv = require("ajv/dist/2020");
+    const validate = new Ajv({ strict: false }).compile(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "assets", "erc-aid", "schemas", "facet.schema.json"))));
+    const base = { provenance: "SELF", issuer: "eip155:1:0x0000000000000000000000000000000000000001", validUntil: 2, digest: ethers.ZeroHash, access: { mode: "PUBLIC" }, resolver: { kind: "uri" } };
+    for (const ok of ["aid:behavior/demo/v1", "aid:x/example-com/thing/v10", "aid:core/identity/v1"]) eq(validate({ ...base, facetType: ok }), true, ok);
+    for (const bad of ["aid:behavior/Demo/v1", "aid:behavior/demo/v01", "predge:outcome/v1", "aid:behavior//demo/v1", "aid:behavior/demo"]) eq(validate({ ...base, facetType: bad }), false, bad);
+    const skills = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "assets", "erc-aid", "schemas", "facets", "skills-erc8338-v1.schema.json")));
+    const tasks = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "assets", "erc-aid", "schemas", "facets", "tasks-erc8414-v1.schema.json")));
+    eq(JSON.stringify(skills.properties.records.items.properties.role.enum), JSON.stringify(["creator", "owner", "updateAuthority"]));
+    eq(JSON.stringify(tasks.properties.records.items.properties.role.enum), JSON.stringify(["creator", "funder", "fulfiller", "judge"]));
+  });
+
+  await t("vectors: tools/verify-vectors.js recomputes every value in aid-vectors.json, including the interface id from the interface source", async () => {
+    const { execFileSync } = require("child_process");
+    const out = execFileSync(process.execPath, [path.join(__dirname, "..", "tools", "verify-vectors.js")], { encoding: "utf8" });
+    if (!/ALL PASS/.test(out)) throw new Error(out);
+    eq(Number(await Reg.supportsInterface(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "assets", "erc-aid", "vectors", "aid-vectors.json"))).interfaceId.IAIDRegistry)), 1);
   });
 
   console.log(`\n${passed} passed, ${failed} failed`);

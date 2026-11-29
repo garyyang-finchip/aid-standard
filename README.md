@@ -4,7 +4,7 @@
 
 > Any address is a dormant AID. It becomes active when a live agent demonstrably operates behind it.
 
-Status: **ERC-8434 filed (PR #2044). R2.11 (2026-11-26): the filing copy now cites ERC-8419, ERC-8338 and ERC-8414 by number, all three being merged on ethereum/ERCs master. Six review rounds incorporated:** authority intervals + stale-binding takeover (chugarchugarr, SergeevDmitry); `subjectWindow` / `committedAt` timing, issuer-declared commitment-log profile, anchor clock tolerance and supersession timing (babyblueviper1); supersession + finality + `finalizeBy` (predge-ai); mutual `alsoKnownAs` links (wjmelements); `digestAlg`, the `aid:x/` extension namespace, the review-facet scope and the registry wallet-event requirement (babyblueviper1, predge-ai, priors-agents). Optional OTS verifier merged (aid-standard#1), supersession-timing resolver logic merged (aid-standard#2), third-party commitment-log example merged (aid-standard#4). **Deployed to Sepolia 2026-10-15** with a worked example (see below).
+Status: **ERC-8434 filed (PR #2044). R2.12 (2026-11-29) answers the first external review on the PR (28 items: RFC 2119 scoping, one supersession rule, normative commitment-log profile, event-backed roles, canonical registry per chain, `did:aid` defined in-text, grammar, edge cases, abbreviations). R2.11 (2026-11-26) restored numbered references to ERC-8419 / ERC-8338 / ERC-8414 after their merge. Six Magicians review rounds incorporated:** authority intervals + stale-binding takeover (chugarchugarr, SergeevDmitry); `subjectWindow` / `committedAt` timing, issuer-declared commitment-log profile, anchor clock tolerance and supersession timing (babyblueviper1); supersession + finality + `finalizeBy` (predge-ai); mutual `alsoKnownAs` links (wjmelements); `digestAlg`, the `aid:x/` extension namespace, the review-facet scope and the registry wallet-event requirement (babyblueviper1, predge-ai, priors-agents). Optional OTS verifier merged (aid-standard#1), supersession-timing resolver logic merged (aid-standard#2), third-party commitment-log example merged (aid-standard#4). **Deployed to Sepolia 2026-10-15** with a worked example (see below).
 
 ## Layout
 
@@ -12,7 +12,7 @@ Status: **ERC-8434 filed (PR #2044). R2.11 (2026-11-26): the filing copy now cit
 ERCS/erc-aid.md                       EIP-1 formatted draft (ERC-8434 (assigned 2026-10-01 in PR #2044))
 docs/magicians-post.md                Ethereum Magicians thread text (post first, then fill discussions-to)
 ercs-pr-package/                      ready-to-upload file set for the ethereum/ERCs PR (erc-8434 paths) + PR description + checklist
-scripts/make-filing-variant.py        refreshes ercs-pr-package/ERCS/erc-8434.md from ERCS/erc-aid.md and checks the filing invariants
+scripts/make-filing-variant.py        refreshes ercs-pr-package/ (ERC copy + assets mirror, minus OTS material) from the source and checks the filing invariants
 LICENSE.md                            CC0-1.0
 assets/erc-aid/
   contracts/AIDRegistry.sol           reference registry (no owner, no upgrade, self-contained EIP-712/1271)
@@ -22,7 +22,9 @@ assets/erc-aid/
   vectors/aid-vectors.json            facetType keys, JCS digest, EIP-712 Bind digest, 8419 subjectKey, interfaceId
   vectors/aid-document.sample.json    sample AID Document
   vectors/fixtures/                   resolver fixtures (states, digest, interval gap, timing, log exclusivity, supersession, supersession timing, finalization, alsoKnownAs)
+  vectors/sepolia/                    recorded resolver output for the two Sepolia anchors (block 11921903) with their Documents and registration file
 tools/jcs.js                          RFC 8785 canonicalisation used for document digests
+tools/verify-vectors.js               recomputes every value in aid-vectors.json (interface id from the interface source) — `node tools/verify-vectors.js`
 tools/aid-resolve/resolve.js          reference resolver (RPC or fixture mode)
 scripts/compile.js                    solc-js compile → build/*.json
 scripts/vectors.js · fixtures.js      regenerate vectors and fixtures
