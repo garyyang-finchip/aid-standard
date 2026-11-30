@@ -120,14 +120,45 @@ const iface = new ethers.Interface(iabi);
 let id = 0n; for (const f of iface.fragments) if (f.type === "function") id ^= BigInt(f.selector);
 const interfaceId = "0x" + id.toString(16).padStart(8, "0");
 
+// ---- 6. commitment-log profile (section 7) ------------------------------
+// The two entries of the third-party issuer log in examples/sepolia-commitment-log. That log was recorded on 2026-10-14, before the
+// profile was normative, under its own one-step head rule; its anchored heads are kept as recorded (anchoredHeads), not regenerated.
+const logTag = { subject: "eip155:11155111:0xd6b24DF77E6f5e7BEFf51460a1d60C2fb7ac9eb2", facetType: "aid:behavior/verification-verdict/v1", from: 1792196556, until: 1792311756 };
+const tagN = ethers.keccak256(abi.encode(["string", "string", "uint64", "uint64"], [logTag.subject, logTag.facetType, logTag.from, logTag.until]));
+const logEntries = [
+  { position: 1, tag: tagN, content: "0x71b3cdabb45904d398ec19feef08df05fcfa431935f2dab682625cdb20c457d2", supersedes: ethers.ZeroHash },
+  { position: 2, tag: tagN, content: "0xbd10294901f18bb35f9fa22f2ccfad924b05ee7d20ae04069a620914349f239c", supersedes: "0x71b3cdabb45904d398ec19feef08df05fcfa431935f2dab682625cdb20c457d2" },
+];
+const logHeads = {};
+for (const [alg, H] of [["keccak256", ethers.keccak256], ["sha256", ethers.sha256]]) {
+  let head = ethers.ZeroHash;
+  logHeads[alg] = logEntries.map((e) => {
+    const entryHash = H(ethers.concat([e.tag, e.content, e.supersedes]));
+    head = H(ethers.concat([head, entryHash]));
+    return { position: e.position, entryHash, head };
+  });
+}
+const commitmentLog = {
+  description: "Commitment-log profile (section 7): tag_n = keccak256(abi.encode(string subject, string facetType, uint64 from, uint64 until)); entryHash_n = H(tag_n || content_n || supersedes_n); head_n = H(head_{n-1} || entryHash_n), head_0 = 32 zero bytes; H = commitmentLog.hash. Heads are given for keccak256 and sha256. The entries are the two of the third-party issuer log in examples/sepolia-commitment-log. That log was recorded on 2026-10-14, before the profile was normative, under its own one-step rule head_n = keccak256(tag_n || content_n || supersedes_n || head_{n-1}); its anchored heads are kept as recorded in anchoredHeads and are not profile heads.",
+  log: "https://github.com/babyblueviper1/preaction-governance-conformance/blob/7dbd2f8161a41f0e04c58f560e5c32f250e28768/examples/aid-commitment-log/log.json",
+  tagInputs: logTag,
+  entries: logEntries,
+  heads: logHeads,
+  anchoredHeads: [
+    { position: 1, head: "0xe9ce9c3b39e3ae6233080ee05fe66fef9095442a4566fc3fee392b83f3682b95" },
+    { position: 2, head: "0x19a10a220beefe10fed19f8b6280a56ee7597891725e70f3009a02e8775f4fad" },
+  ],
+};
+
 const vectors = {
-  description: "ERC-AID test vectors. All hashes are keccak256. Addresses: the ERC-8004 Identity Registry, agent 10387 and the ERC-8419 registry/adapter are real Sepolia deployments; the AID registry, reputation registry and profiler addresses are placeholders.",
+  description: "ERC-AID test vectors. All hashes are keccak256, except the sha256 commitment-log heads. Addresses: the ERC-8004 Identity Registry, agent 10387 and the ERC-8419 registry/adapter are real Sepolia deployments; the AID registry, reputation registry and profiler addresses are placeholders.",
   inputs: { chainId, anchor, identityRegistry, agentId, aidRegistry },
   facetTypeKeys,
   aidDocument: { document: doc, jcs, digest: docDigest },
   eip712Bind: { domain, types, message: bindMsg, domainSeparator, bindTypehash, digest: bindDigest },
   erc8419Subject: { subjectType: "account", subjectTypeHash: subjectType, subjectData, subjectKey },
   interfaceId: { IAIDRegistry: interfaceId },
+  commitmentLog,
 };
 fs.writeFileSync(path.join(out, "aid-vectors.json"), JSON.stringify(vectors, null, 2));
 fs.writeFileSync(path.join(out, "aid-document.sample.json"), JSON.stringify(doc, null, 2));

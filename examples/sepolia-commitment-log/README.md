@@ -31,6 +31,17 @@ No network is needed for either command.
 | head 2 (entry 2, supersedes entry 1), OTS | 1792315510 | 971967 |
 | facet 2 digest, OTS | 1792316888 | 971970 |
 
+## Heads: recorded before the profile was normative
+
+The issuer log was recorded on 2026-10-14, before R2.12 made the commitment-log profile normative. Its tags follow the profile's tag rule. Its heads follow the log's own declared one-step rule, `head_n = keccak256(tag_n ‖ content_n ‖ supersedes_n ‖ head_{n-1})`. The profile chains in two steps: `entryHash_n = H(tag_n ‖ content_n ‖ supersedes_n)`, then `head_n = H(head_{n-1} ‖ entryHash_n)`. The anchored heads are left as recorded, because re-anchoring would date both entries after `until` and defeat the example.
+
+| Entry | Anchored head (one-step rule, OTS) | Profile head, keccak256 | Profile head, sha256 |
+|---|---|---|---|
+| 1 | `0xe9ce9c3b39e3ae6233080ee05fe66fef9095442a4566fc3fee392b83f3682b95` | `0x55557109923aca2135843d38fa3d172e740aee3de81c08fb379bd7eb3657138a` | `0xff3516adfac8ea965ec2dd697685779ed9d304d8836497aedfbc5ac0f078cce0` |
+| 2 | `0x19a10a220beefe10fed19f8b6280a56ee7597891725e70f3009a02e8775f4fad` | `0x38c0cd3c0bb41564388b8817337b788e9377a0ac4590b68ed4f9453dafc5b16e` | `0x1d060655d1cc4151b30d40b307143448551b179dfe180a6ab2d8c3b0270c586d` |
+
+All three columns, together with the tags and the profile `entryHash` values, are in `assets/erc-aid/vectors/aid-vectors.json` under `commitmentLog`, and `node tools/verify-vectors.js` recomputes them. The resolver does not read heads yet, so the replay above is unaffected.
+
 ## Files
 
 - `manifest.json`: the `deployments/sepolia.json` shape. It names anchors `B` and `issuer`, pins the block timestamp, and sets `verifiers: ["ots"]`. `ctx` hands the resolver the issuer's declared log (`issuerLogs`) and the log in the resolver's `logEntries` form (`tag`, `content`, `supersedes`, `provenAt`, `anchor`). `provenAt` is each head's Bitcoin block time.
