@@ -100,8 +100,9 @@ Details in [docs/sepolia-worked-example.md](docs/sepolia-worked-example.md). A t
 - `tools/aid-resolve/verifiers/ots.js` and the OpenTimestamps timing fixture: @babyblueviper1 (aid-standard#1)
 - Supersession-timing resolver logic and fixture: @babyblueviper1 (aid-standard#2)
 - `examples/sepolia-commitment-log/` (recorded replay of a third-party commitment log with a late supersession) and the `ots-timing-check` fixes that hand the issuer log to the resolver and mutate the Bitcoin-attested path: @babyblueviper1 (aid-standard#4)
+- Commitment-log head vectors (keccak256 and sha256) in `aid-vectors.json`, their check in `verify-vectors.js`, and the note on the example log's pre-profile heads: @babyblueviper1 (aid-standard#5)
 
-Design contributions from the Ethereum Magicians review are acknowledged in the ERC text (Rationale).
+Design contributions from the Ethereum Magicians review are acknowledged in the discussion thread (post 38).
 
 ## License
 
